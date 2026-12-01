@@ -1,0 +1,46 @@
+{
+  "project_info": {
+    "project_number": "746038435178",
+    "project_id": "aquamet-dfi",
+    "storage_bucket": "aquamet-dfi.firebasestorage.app"
+  },
+  "client": [
+    {
+      "client_info": {
+        "mobilesdk_app_id": "1:746038435178:android:37a6cd82a5ac0878879913",
+        "android_client_info": {
+          "package_name": "com.aquamettechnologies.dfi"
+        }
+      },
+      "oauth_client": [
+        {
+          "client_id": "746038435178-lhv29p6250mrl86e3se1g2s2m2rbsdqe.apps.googleusercontent.com",
+          "client_type": 3
+        }
+      ],
+      "api_key": [
+        {
+          "current_key": "AIzaSyC7TviH4dmsLnWl1XxB6-munwdzgadrJXU"
+        }
+      ],
+      "services": {
+        "appinvite_service": {
+          "other_platform_oauth_client": [
+            {
+              "client_id": "746038435178-lhv29p6250mrl86e3se1g2s2m2rbsdqe.apps.googleusercontent.com",
+              "client_type": 3
+            },
+            {
+              "client_id": "746038435178-bi30s75isaf2im51tih7m4qolj4gqj9p.apps.googleusercontent.com",
+              "client_type": 2,
+              "ios_info": {
+                "bundle_id": "com.aquamettechnologies.dfi"
+              }
+            }
+          ]
+        }
+      }
+    }
+  ],
+  "configuration_version": "1"
+}
