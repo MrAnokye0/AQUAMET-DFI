@@ -24,6 +24,7 @@ class AppTheme {
         );
     return ThemeData(
       useMaterial3: true,
+      fontFamily: 'Poppins',
       colorScheme: scheme,
       scaffoldBackgroundColor: sand,
       filledButtonTheme: FilledButtonThemeData(
