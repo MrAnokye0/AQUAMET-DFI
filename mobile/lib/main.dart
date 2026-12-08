@@ -5,6 +5,7 @@ import 'package:flutter/material.dart';
 import 'auth/auth_service.dart';
 import 'core/app_theme.dart';
 import 'features/auth/login_screen.dart';
+import 'features/language/language_gate.dart';
 import 'features/profile/profile_repository.dart';
 import 'features/profile/role_screen.dart';
 import 'firebase_options.dart';
@@ -29,7 +30,7 @@ class MyApp extends StatelessWidget {
       debugShowCheckedModeBanner: false,
       theme: AppTheme.light,
       home: SplashScreen(
-        child: AuthGate(auth: auth, repo: repo),
+        child: LanguageGate(child: AuthGate(auth: auth, repo: repo)),
       ),
     );
   }
