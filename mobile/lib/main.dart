@@ -8,6 +8,7 @@ import 'features/auth/login_screen.dart';
 import 'features/profile/profile_repository.dart';
 import 'features/profile/role_screen.dart';
 import 'firebase_options.dart';
+import 'splash_screen.dart';
 
 Future<void> main() async {
   WidgetsFlutterBinding.ensureInitialized();
@@ -27,7 +28,9 @@ class MyApp extends StatelessWidget {
       title: 'AQUAMET DFI',
       debugShowCheckedModeBanner: false,
       theme: AppTheme.light,
-      home: AuthGate(auth: auth, repo: repo),
+      home: SplashScreen(
+        child: AuthGate(auth: auth, repo: repo),
+      ),
     );
   }
 }
