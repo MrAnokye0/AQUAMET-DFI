@@ -1,0 +1,12 @@
+rules_version = '2';
+
+// DEVELOPMENT ONLY — all reads and writes are open.
+// Replace with path- and role-based rules before deploying to a production
+// project. Do not leave this in place for real user files.
+service firebase.storage {
+  match /b/{bucket}/o {
+    match /{allPaths=**} {
+      allow read, write: if true;
+    }
+  }
+}
