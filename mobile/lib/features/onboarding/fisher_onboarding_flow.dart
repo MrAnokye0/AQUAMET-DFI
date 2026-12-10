@@ -49,7 +49,7 @@ class _FisherOnboardingFlowState extends State<FisherOnboardingFlow> {
       _error = null;
     });
     try {
-      await _repo.save(uid: widget.uid, setup: _setup);
+      await _repo.save(uid: widget.uid, setup: _setup).timeout(const Duration(seconds: 15));
       if (mounted) _go(5);
     } catch (e) {
       debugPrint('ONBOARDING SAVE ERROR: $e');

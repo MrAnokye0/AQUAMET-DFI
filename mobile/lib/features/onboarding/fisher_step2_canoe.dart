@@ -3,6 +3,7 @@ import 'package:flutter/material.dart';
 import '../../core/app_theme.dart';
 import 'fisher_setup.dart';
 import 'onboarding_scaffold.dart';
+import 'validators.dart';
 
 class FisherStep2Canoe extends StatefulWidget {
   const FisherStep2Canoe({
@@ -21,12 +22,14 @@ class FisherStep2Canoe extends StatefulWidget {
 }
 
 class _FisherStep2CanoeState extends State<FisherStep2Canoe> {
+  final _form = GlobalKey<FormState>();
   late final TextEditingController _canoe;
   late final TextEditingController _reg;
   late final TextEditingController _captain;
   late final TextEditingController _crewInput;
   late BoatType _type;
   late List<String> _crew;
+  String? _crewError;
 
   @override
   void initState() {
@@ -38,9 +41,6 @@ class _FisherStep2CanoeState extends State<FisherStep2Canoe> {
     _crewInput = TextEditingController();
     _type = s.boatType;
     _crew = List.of(s.crew);
-    for (final c in [_canoe, _reg, _captain]) {
-      c.addListener(() => setState(() {}));
-    }
   }
 
   @override
@@ -52,24 +52,32 @@ class _FisherStep2CanoeState extends State<FisherStep2Canoe> {
     super.dispose();
   }
 
-  bool get _valid => _canoe.text.trim().isNotEmpty;
-
   void _addCrew() {
-    final name = _crewInput.text.trim();
-    if (name.isEmpty) return;
+    final name = cleanName(_crewInput.text);
+    if (name.length < 2) return;
     setState(() {
       _crew.add(name);
       _crewInput.clear();
+      _crewError = null;
     });
   }
 
   void _save() {
     final s = widget.setup;
-    s.canoeName = _canoe.text.trim();
+    s.canoeName = cleanName(_canoe.text);
     s.registration = _reg.text.trim();
     s.boatType = _type;
-    s.captain = _captain.text.trim();
+    s.captain = cleanName(_captain.text);
     s.crew = List.of(_crew);
+  }
+
+  void _next() {
+    _addCrew();
+    final ok = _form.currentState!.validate();
+    setState(() => _crewError = _crew.isEmpty ? 'Add at least one crew member' : null);
+    if (!ok || _crew.isEmpty) return;
+    _save();
+    widget.onNext();
   }
 
   @override
@@ -78,127 +86,140 @@ class _FisherStep2CanoeState extends State<FisherStep2Canoe> {
       title: 'Your canoe',
       step: 2,
       totalSteps: 4,
-      canNext: _valid,
       onBack: () {
         _save();
         widget.onBack();
       },
-      onNext: () {
-        _save();
-        widget.onNext();
-      },
-      child: Column(
-        crossAxisAlignment: CrossAxisAlignment.stretch,
-        children: [
-          TextField(
-            controller: _canoe,
-            textCapitalization: TextCapitalization.words,
-            decoration: const InputDecoration(
-              labelText: 'Canoe name',
-              prefixIcon: Icon(Icons.directions_boat_outlined),
+      onNext: _next,
+      child: Form(
+        key: _form,
+        child: Column(
+          crossAxisAlignment: CrossAxisAlignment.stretch,
+          children: [
+            TextFormField(
+              controller: _canoe,
+              textCapitalization: TextCapitalization.words,
+              autovalidateMode: AutovalidateMode.onUserInteraction,
+              decoration: const InputDecoration(
+                labelText: 'Canoe name *',
+                prefixIcon: Icon(Icons.directions_boat_outlined),
+              ),
+              validator: (v) =>
+                  cleanName(v ?? '').length < 2 ? 'Enter the canoe name' : null,
             ),
-          ),
-          const SizedBox(height: 14),
-          TextField(
-            controller: _reg,
-            textCapitalization: TextCapitalization.characters,
-            decoration: const InputDecoration(
-              labelText: 'Registration number',
-              prefixIcon: Icon(Icons.badge_outlined),
+            const SizedBox(height: 14),
+            TextFormField(
+              controller: _reg,
+              textCapitalization: TextCapitalization.characters,
+              autovalidateMode: AutovalidateMode.onUserInteraction,
+              inputFormatters: [RegistrationFormatter()],
+              decoration: const InputDecoration(
+                labelText: 'Registration number *',
+                hintText: 'GH-CP-0412',
+                helperText: 'Format: GH-CP-0000',
+                prefixIcon: Icon(Icons.badge_outlined),
+              ),
+              validator: (v) => isValidRegistration(v ?? '')
+                  ? null
+                  : 'Use the format GH-CP-0412',
             ),
-          ),
-          const SizedBox(height: 18),
-          const Text(
-            'Boat type',
-            style: TextStyle(fontWeight: FontWeight.w700, fontSize: 16),
-          ),
-          const SizedBox(height: 8),
-          Row(
-            children: [
-              for (final t in BoatType.values) ...[
-                Expanded(
-                  child: _TypeCard(
-                    type: t,
-                    selected: t == _type,
-                    onTap: () => setState(() => _type = t),
+            const SizedBox(height: 18),
+            const Text(
+              'Boat type *',
+              style: TextStyle(fontWeight: FontWeight.w700, fontSize: 16),
+            ),
+            const SizedBox(height: 8),
+            Row(
+              children: [
+                for (final t in BoatType.values) ...[
+                  Expanded(
+                    child: _TypeCard(
+                      type: t,
+                      selected: t == _type,
+                      onTap: () => setState(() => _type = t),
+                    ),
                   ),
-                ),
-                if (t != BoatType.values.last) const SizedBox(width: 8),
+                  if (t != BoatType.values.last) const SizedBox(width: 8),
+                ],
               ],
-            ],
-          ),
-          const SizedBox(height: 18),
-          TextField(
-            controller: _captain,
-            textCapitalization: TextCapitalization.words,
-            decoration: const InputDecoration(
-              labelText: 'Captain',
-              prefixIcon: Icon(Icons.person_outline),
             ),
-          ),
-          const SizedBox(height: 18),
-          const Text(
-            'Crew',
-            style: TextStyle(fontWeight: FontWeight.w700, fontSize: 16),
-          ),
-          const SizedBox(height: 8),
-          for (var i = 0; i < _crew.length; i++)
-            Padding(
-              padding: const EdgeInsets.only(bottom: 8),
-              child: Container(
-                height: 52,
-                padding: const EdgeInsets.only(left: 14),
-                decoration: BoxDecoration(
-                  color: Colors.white,
-                  borderRadius: BorderRadius.circular(14),
-                  border: Border.all(color: const Color(0xFFE3E8EB)),
-                ),
-                child: Row(
-                  children: [
-                    const Icon(Icons.person, size: 20, color: AppTheme.navy),
-                    const SizedBox(width: 10),
-                    Expanded(
-                      child: Text(
-                        _crew[i],
-                        style: const TextStyle(fontWeight: FontWeight.w600),
-                      ),
-                    ),
-                    IconButton(
-                      tooltip: 'Remove ${_crew[i]}',
-                      icon: const Icon(Icons.close, color: AppTheme.danger),
-                      onPressed: () => setState(() => _crew.removeAt(i)),
-                    ),
-                  ],
-                ),
+            const SizedBox(height: 18),
+            TextFormField(
+              controller: _captain,
+              textCapitalization: TextCapitalization.words,
+              autovalidateMode: AutovalidateMode.onUserInteraction,
+              decoration: const InputDecoration(
+                labelText: 'Captain *',
+                prefixIcon: Icon(Icons.person_outline),
               ),
+              validator: (v) =>
+                  cleanName(v ?? '').length < 2 ? 'Enter the captain\'s name' : null,
             ),
-          Row(
-            children: [
-              Expanded(
-                child: TextField(
-                  controller: _crewInput,
-                  textCapitalization: TextCapitalization.words,
-                  textInputAction: TextInputAction.done,
-                  onSubmitted: (_) => _addCrew(),
-                  decoration: const InputDecoration(
-                    labelText: 'Add crew member',
-                    prefixIcon: Icon(Icons.person_add_alt),
+            const SizedBox(height: 18),
+            const Text(
+              'Crew *',
+              style: TextStyle(fontWeight: FontWeight.w700, fontSize: 16),
+            ),
+            const SizedBox(height: 8),
+            for (var i = 0; i < _crew.length; i++)
+              Padding(
+                padding: const EdgeInsets.only(bottom: 8),
+                child: Container(
+                  height: 52,
+                  padding: const EdgeInsets.only(left: 14),
+                  decoration: BoxDecoration(
+                    color: Colors.white,
+                    borderRadius: BorderRadius.circular(14),
+                    border: Border.all(color: const Color(0xFFE3E8EB)),
+                  ),
+                  child: Row(
+                    children: [
+                      const Icon(Icons.person, size: 20, color: AppTheme.navy),
+                      const SizedBox(width: 10),
+                      Expanded(
+                        child: Text(
+                          _crew[i],
+                          style: const TextStyle(fontWeight: FontWeight.w600),
+                        ),
+                      ),
+                      IconButton(
+                        tooltip: 'Remove ${_crew[i]}',
+                        icon: const Icon(Icons.close, color: AppTheme.danger),
+                        onPressed: () => setState(() => _crew.removeAt(i)),
+                      ),
+                    ],
                   ),
                 ),
               ),
-              const SizedBox(width: 10),
-              SizedBox(
-                width: 56,
-                height: 56,
-                child: IconButton.filled(
-                  tooltip: 'Add',
-                  onPressed: _addCrew,
-                  icon: const Icon(Icons.add),
+            Row(
+              children: [
+                Expanded(
+                  child: TextField(
+                    controller: _crewInput,
+                    textCapitalization: TextCapitalization.words,
+                    textInputAction: TextInputAction.done,
+                    onSubmitted: (_) => _addCrew(),
+                    decoration: InputDecoration(
+                      labelText: 'Add crew member',
+                      prefixIcon: const Icon(Icons.person_add_alt),
+                      errorText: _crewError,
+                    ),
+                  ),
                 ),
-              ),
-            ],
-          ),
-        ],
+                const SizedBox(width: 10),
+                SizedBox(
+                  width: 56,
+                  height: 56,
+                  child: IconButton.filled(
+                    tooltip: 'Add',
+                    onPressed: _addCrew,
+                    icon: const Icon(Icons.add),
+                  ),
+                ),
+              ],
+            ),
+          ],
+        ),
       ),
     );
   }
@@ -230,7 +251,7 @@ class _TypeCard extends StatelessWidget {
         onTap: onTap,
         borderRadius: BorderRadius.circular(16),
         child: Container(
-          height: 100,
+          height: 88,
           padding: const EdgeInsets.all(6),
           decoration: BoxDecoration(
             color: selected ? const Color(0xFFEAF3F8) : Colors.white,

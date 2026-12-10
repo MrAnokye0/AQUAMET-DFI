@@ -31,28 +31,58 @@ class FisherStep4Permissions extends StatefulWidget {
 }
 
 class _FisherStep4PermissionsState extends State<FisherStep4Permissions> {
+  bool _showErrors = false;
+
   Future<void> _setLocation(bool on) async {
-    if (!on) return setState(() => widget.choices.location = false);
-    var permission = await Geolocator.checkPermission();
-    if (permission == LocationPermission.denied) {
-      permission = await Geolocator.requestPermission();
+    if (!on) {
+      setState(() => widget.choices.location = false);
+      return;
     }
-    final granted = permission == LocationPermission.whileInUse ||
-        permission == LocationPermission.always;
-    if (!mounted) return;
-    setState(() => widget.choices.location = granted);
-    if (!granted) {
-      _explain('Location is off. You can turn it on in phone settings.');
+    try {
+      var permission = await Geolocator.checkPermission();
+      if (permission == LocationPermission.denied) {
+        permission = await Geolocator.requestPermission();
+      }
+      final granted = permission == LocationPermission.whileInUse ||
+          permission == LocationPermission.always;
+      if (!mounted) return;
+      setState(() => widget.choices.location = granted);
+      if (!granted) {
+        final forever = permission == LocationPermission.deniedForever;
+        ScaffoldMessenger.of(context).showSnackBar(
+          SnackBar(
+            content: const Text('Location is off. Turn it on in phone settings.'),
+            action: forever
+                ? SnackBarAction(
+                    label: 'Settings',
+                    onPressed: () {
+                      Geolocator.openAppSettings();
+                    },
+                  )
+                : null,
+          ),
+        );
+      }
+    } catch (_) {
+      if (!mounted) return;
+      ScaffoldMessenger.of(context).showSnackBar(
+        const SnackBar(content: Text('Could not check location permission.')),
+      );
     }
   }
 
-  Future<void> _setNotifications(bool on) async {
-    // Real notification permission is requested later, when alerts are built.
+  void _setNotifications(bool on) {
+    // The real notification permission is requested when alerts are built.
     setState(() => widget.choices.notifications = on);
   }
 
-  void _explain(String text) {
-    ScaffoldMessenger.of(context).showSnackBar(SnackBar(content: Text(text)));
+  void _tryFinish() {
+    final c = widget.choices;
+    if (!c.location || !c.notifications) {
+      setState(() => _showErrors = true);
+      return;
+    }
+    widget.onFinish();
   }
 
   @override
@@ -64,25 +94,28 @@ class _FisherStep4PermissionsState extends State<FisherStep4Permissions> {
       totalSteps: 4,
       nextLabel: 'Finish',
       busy: widget.busy,
+      busyLabel: 'Saving...',
       onBack: widget.onBack,
-      onNext: widget.onFinish,
+      onNext: _tryFinish,
       child: Column(
         children: [
           _PermissionRow(
             icon: Icons.place,
             color: const Color(0xFFD6E8F2),
-            title: 'Location',
+            title: 'Location *',
             text: 'Save where you fish and warn you near danger zones',
             value: c.location,
+            error: _showErrors && !c.location,
             onChanged: _setLocation,
           ),
           const SizedBox(height: 12),
           _PermissionRow(
             icon: Icons.notifications_active,
             color: const Color(0xFFFBEFD8),
-            title: 'Notifications',
+            title: 'Notifications *',
             text: 'Safety, weather and announcement alerts',
             value: c.notifications,
+            error: _showErrors && !c.notifications,
             onChanged: _setNotifications,
           ),
           const SizedBox(height: 12),
@@ -90,10 +123,18 @@ class _FisherStep4PermissionsState extends State<FisherStep4Permissions> {
             icon: Icons.download,
             color: const Color(0xFFE4F2D0),
             title: 'Offline data',
-            text: 'Maps and fish list, 120 MB',
+            text: 'Maps and fish list, 120 MB (optional)',
             value: c.offlineData,
+            error: false,
             onChanged: (v) => setState(() => c.offlineData = v),
           ),
+          if (_showErrors && (!c.location || !c.notifications)) ...[
+            const SizedBox(height: 16),
+            const Text(
+              'Turn on Location and Notifications to continue. They keep you safe at sea.',
+              style: TextStyle(color: AppTheme.danger),
+            ),
+          ],
           if (widget.error != null) ...[
             const SizedBox(height: 16),
             Text(widget.error!, style: const TextStyle(color: AppTheme.danger)),
@@ -111,6 +152,7 @@ class _PermissionRow extends StatelessWidget {
     required this.title,
     required this.text,
     required this.value,
+    required this.error,
     required this.onChanged,
   });
 
@@ -119,6 +161,7 @@ class _PermissionRow extends StatelessWidget {
   final String title;
   final String text;
   final bool value;
+  final bool error;
   final ValueChanged<bool> onChanged;
 
   @override
@@ -128,6 +171,7 @@ class _PermissionRow extends StatelessWidget {
       decoration: BoxDecoration(
         color: Colors.white,
         borderRadius: BorderRadius.circular(20),
+        border: error ? Border.all(color: AppTheme.danger, width: 2) : null,
         boxShadow: [
           BoxShadow(
             color: AppTheme.navy.withValues(alpha: 0.08),
@@ -157,7 +201,10 @@ class _PermissionRow extends StatelessWidget {
                   title,
                   style: const TextStyle(fontSize: 17, fontWeight: FontWeight.w800),
                 ),
-                Text(text, style: const TextStyle(fontSize: 13, color: Color(0xFF4A6272))),
+                Text(
+                  text,
+                  style: const TextStyle(fontSize: 13, color: Color(0xFF4A6272)),
+                ),
               ],
             ),
           ),

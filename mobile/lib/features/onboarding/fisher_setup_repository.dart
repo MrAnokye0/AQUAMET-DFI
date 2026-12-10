@@ -1,4 +1,7 @@
+import 'dart:async';
+
 import 'package:cloud_firestore/cloud_firestore.dart';
+import 'package:flutter/foundation.dart';
 
 import 'fisher_setup.dart';
 
@@ -49,6 +52,13 @@ class FisherSetupRepository {
       },
       SetOptions(merge: true),
     );
-    await batch.commit();
+    // Offline-first: wait briefly for the server, then let Firestore sync later.
+    final pending = batch.commit();
+    unawaited(pending.catchError((Object e) => debugPrint('SYNC ERROR: $e')));
+    try {
+      await pending.timeout(const Duration(seconds: 6));
+    } on TimeoutException {
+      debugPrint('Saved on this phone; will sync when online');
+    }
   }
 }
