@@ -53,6 +53,7 @@ class FisherHomeScreen extends StatelessWidget {
   const FisherHomeScreen({
     super.key,
     required this.name,
+    this.landingSiteName,
     this.safety = SafetyStatus.safe,
     this.pendingRecords = 0,
     this.unreadAnnouncements = 0,
@@ -63,9 +64,11 @@ class FisherHomeScreen extends StatelessWidget {
     this.onLogCatch,
     this.onSos,
     this.onTile,
+    this.showNavigationBar = true,
   });
 
   final String name;
+  final String? landingSiteName;
   final SafetyStatus safety;
   final int pendingRecords;
   final int unreadAnnouncements;
@@ -78,6 +81,7 @@ class FisherHomeScreen extends StatelessWidget {
 
   /// One of: danger, canoe, news, history.
   final ValueChanged<String>? onTile;
+  final bool showNavigationBar;
 
   void _soon(BuildContext context, String what) {
     ScaffoldMessenger.of(context)
@@ -94,6 +98,7 @@ class FisherHomeScreen extends StatelessWidget {
           children: [
             _Hero(
               name: name,
+              landingSiteName: landingSiteName,
               pendingRecords: pendingRecords,
               weatherSummary: weatherSummary,
               seaSummary: seaSummary,
@@ -174,7 +179,8 @@ class FisherHomeScreen extends StatelessWidget {
           ],
         ),
       ),
-      bottomNavigationBar: NavigationBar(
+      bottomNavigationBar: showNavigationBar
+          ? NavigationBar(
         selectedIndex: currentIndex,
         onDestinationSelected: onTab ?? (_) {},
         backgroundColor: Colors.white,
@@ -202,7 +208,8 @@ class FisherHomeScreen extends StatelessWidget {
             label: 'Me',
           ),
         ],
-      ),
+            )
+          : null,
     );
   }
 }
@@ -210,6 +217,7 @@ class FisherHomeScreen extends StatelessWidget {
 class _Hero extends StatelessWidget {
   const _Hero({
     required this.name,
+    required this.landingSiteName,
     required this.pendingRecords,
     required this.weatherSummary,
     required this.seaSummary,
@@ -217,6 +225,7 @@ class _Hero extends StatelessWidget {
   });
 
   final String name;
+  final String? landingSiteName;
   final int pendingRecords;
   final String weatherSummary;
   final String seaSummary;
@@ -307,6 +316,17 @@ class _Hero extends StatelessWidget {
                             fontWeight: FontWeight.w700,
                           ),
                         ),
+                        if (landingSiteName != null &&
+                            landingSiteName!.trim().isNotEmpty)
+                          Text(
+                            landingSiteName!,
+                            maxLines: 1,
+                            overflow: TextOverflow.ellipsis,
+                            style: const TextStyle(
+                              color: Colors.white70,
+                              fontSize: 12,
+                            ),
+                          ),
                       ],
                     ),
                   ),
