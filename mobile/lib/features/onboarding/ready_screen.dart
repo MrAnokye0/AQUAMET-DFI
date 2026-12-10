@@ -4,9 +4,16 @@ import '../../core/app_theme.dart';
 import '../../shared/widgets.dart';
 
 class ReadyScreen extends StatelessWidget {
-  const ReadyScreen({super.key, required this.onContinue});
+  const ReadyScreen({
+    super.key,
+    required this.onContinue,
+    this.busy = false,
+    this.error,
+  });
 
   final VoidCallback onContinue;
+  final bool busy;
+  final String? error;
 
   @override
   Widget build(BuildContext context) {
@@ -58,6 +65,14 @@ class ReadyScreen extends StatelessWidget {
                     textAlign: TextAlign.center,
                     style: TextStyle(fontSize: 16, color: Color(0xFF4A6272)),
                   ),
+                  if (error != null) ...[
+                    const SizedBox(height: 14),
+                    Text(
+                      error!,
+                      textAlign: TextAlign.center,
+                      style: const TextStyle(color: AppTheme.danger),
+                    ),
+                  ],
                   const SizedBox(height: 32),
                   SizedBox(
                     width: double.infinity,
@@ -65,9 +80,13 @@ class ReadyScreen extends StatelessWidget {
                       label: 'Go to my home',
                       style: BigButtonStyle.green,
                       height: 72,
-                      onPressed: onContinue,
+                      onPressed: busy ? null : onContinue,
                     ),
                   ),
+                  if (busy) ...[
+                    const SizedBox(height: 14),
+                    const CircularProgressIndicator(color: AppTheme.ocean),
+                  ],
                 ],
               ),
             ),

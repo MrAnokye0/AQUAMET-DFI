@@ -66,10 +66,13 @@ class _FisherOnboardingFlowState extends State<FisherOnboardingFlow> {
         return FisherStep1Profile(
           initialName: _setup.name,
           initialSite: _setup.landingSite.isEmpty ? null : _setup.landingSite,
+          initialPhone: _setup.phone,
+          isPhoneTaken: (p) => _repo.isPhoneTaken(uid: widget.uid, phone: p),
           onBack: widget.onExit,
-          onNext: (name, site) {
+          onNext: (name, site, phone) {
             _setup.name = name;
             _setup.landingSite = site;
+            _setup.phone = phone;
             _go(2);
           },
         );

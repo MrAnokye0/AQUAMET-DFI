@@ -230,7 +230,7 @@ class _TypeCard extends StatelessWidget {
         onTap: onTap,
         borderRadius: BorderRadius.circular(16),
         child: Container(
-          height: 88,
+          height: 100,
           padding: const EdgeInsets.all(6),
           decoration: BoxDecoration(
             color: selected ? const Color(0xFFEAF3F8) : Colors.white,

@@ -12,6 +12,7 @@ enum BoatType {
 class FisherSetup {
   String name = '';
   String landingSite = '';
+  String phone = '';
   String canoeName = '';
   String registration = '';
   BoatType boatType = BoatType.paddle;
@@ -19,4 +20,5 @@ class FisherSetup {
   List<String> crew = [];
   Set<String> gear = {};
   Set<String> fish = {};
+  List<String> customFish = [];
 }

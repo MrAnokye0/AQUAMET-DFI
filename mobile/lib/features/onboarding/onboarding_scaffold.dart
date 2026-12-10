@@ -16,6 +16,7 @@ class OnboardingScaffold extends StatelessWidget {
     this.onBack,
     this.canNext = true,
     this.busy = false,
+    this.busyLabel = 'Please wait...',
   });
 
   final String title;
@@ -27,6 +28,7 @@ class OnboardingScaffold extends StatelessWidget {
   final VoidCallback? onBack;
   final bool canNext;
   final bool busy;
+  final String busyLabel;
 
   @override
   Widget build(BuildContext context) {
@@ -121,7 +123,7 @@ class OnboardingScaffold extends StatelessWidget {
                   child: SizedBox(
                     width: double.infinity,
                     child: BigButton(
-                      label: nextLabel,
+                      label: busy ? busyLabel : nextLabel,
                       onPressed: (canNext && !busy) ? onNext : null,
                     ),
                   ),
