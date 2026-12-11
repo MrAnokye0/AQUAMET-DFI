@@ -114,7 +114,7 @@ class FisherHomeScreen extends StatelessWidget {
                   GestureDetector(
                     onTap: onWeather ?? () => _soon(context, 'Weather'),
                     child: _SafetyCard(status: safety),
-                  ),,
+                  ),
                   const SizedBox(height: 14),
                   BigButton(
                     label: 'Log catch',
